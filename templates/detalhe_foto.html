@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Foto · Lumina Lab</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="navbar">
+  <a class="logo" href="{{ url_for('galeria') }}">Lumina Lab</a>
+  <nav>
+    <a href="{{ url_for('galeria') }}">Galeria</a>
+    {% if eu.role in ['user', 'admin'] %}<a href="{{ url_for('dashboard') }}">Estatísticas</a>{% endif %}
+    {% if eu.role == 'admin' %}<a href="{{ url_for('admin') }}">Admin</a>{% endif %}
+  </nav>
+  <details class="notificacoes">
+    <summary aria-label="Notificações">Notificações <span class="badge">{{ notificacoes|length }}</span></summary>
+    <div class="dropdown">
+      {% for n in notificacoes %}
+        <p><span class="tag tag-{{ n.tipo }}">{{ 'Automática' if n.tipo == 'auto' else 'Admin' }}</span> {{ n.mensagem }} <small>{{ n.data }}</small></p>
+      {% else %}
+        <p>Sem notificações.</p>
+      {% endfor %}
+    </div>
+  </details>
+  <span class="quem">{{ eu.nome }} ({{ eu.role }})</span>
+  <a class="btn btn-sec" href="{{ url_for('logout') }}">Sair</a>
+</header>
+{% with msgs = get_flashed_messages() %}{% if msgs %}<div class="avisos">{% for m in msgs %}<p class="aviso">{{ m }}</p>{% endfor %}</div>{% endif %}{% endwith %}
+{# Ecrã 3 — Detalhe e estúdio (FN6, FN8-FN13, FN16, FN17) #}
+<main class="conteudo duas-colunas">
+  <section>
+    <img class="foto-grande" src="{{ url_for('static', filename='uploads/' ~ foto.ficheiro) }}" alt="{{ foto.nome }}">
+
+    {% if eu.role in ['user', 'admin'] %}
+    <div class="cartao">
+      <h2>Laboratório (o original nunca é alterado)</h2>
+      {# Cada botão envia 'operacao'; o app.py chama editor.aplicar_operacao() #}
+      <form method="post" class="linha">
+        <input type="hidden" name="acao" value="editar">
+        <button class="btn btn-sec" name="operacao" value="pb">Preto e Branco</button>
+        <button class="btn btn-sec" name="operacao" value="sepia">Sépia</button>
+        <button class="btn btn-sec" name="operacao" value="negativo">Negativo</button>
+        <button class="btn btn-sec" name="operacao" value="rodar">Rodar 90°</button>
+      </form>
+      <form method="post" class="linha">
+        <input type="hidden" name="acao" value="editar">
+        <input type="hidden" name="operacao" value="redimensionar">
+        <input type="number" name="largura" placeholder="Largura" min="1" required>
+        <input type="number" name="altura" placeholder="Altura" min="1" required>
+        <button class="btn btn-sec">Redimensionar</button>
+      </form>
+      <form method="post" class="linha">
+        <input type="hidden" name="acao" value="editar">
+        <input type="hidden" name="operacao" value="recortar">
+        <input type="number" name="esquerda" placeholder="Esq." min="0" required>
+        <input type="number" name="topo" placeholder="Topo" min="0" required>
+        <input type="number" name="direita" placeholder="Dir." min="1" required>
+        <input type="number" name="baixo" placeholder="Baixo" min="1" required>
+        <button class="btn btn-sec">Recortar</button>
+      </form>
+      <form method="post" class="linha">
+        <input type="hidden" name="acao" value="editar">
+        <input type="hidden" name="operacao" value="sobreposicao">
+        <select name="outra">{% for o in outras_fotos %}<option value="{{ o.ficheiro }}">{{ o.nome }}</option>{% endfor %}</select>
+        <input type="number" name="alpha" value="0.5" min="0" max="1" step="0.1">
+        <button class="btn btn-sec">Sobrepor</button>
+      </form>
+      <form method="post" action="{{ url_for('colagem') }}" class="linha">
+        <input type="hidden" name="ficheiros" value="{{ foto.ficheiro }}">
+        {% for o in outras_fotos %}<label class="chip"><input type="checkbox" name="ficheiros" value="{{ o.ficheiro }}"> {{ o.nome }}</label>{% endfor %}
+        <button class="btn btn-sec">Criar colagem</button>
+      </form>
+    </div>
+    {% endif %}
+  </section>
+
+  <aside>
+    <div class="cartao">
+      <h2>{{ foto.nome }}</h2>
+      <table class="props">
+        <tr><th>Formato</th><td>{{ foto.formato }}</td></tr>
+        <tr><th>Dimensões</th><td>{{ foto.largura }} × {{ foto.altura }} px</td></tr>
+        <tr><th>Tamanho</th><td>{{ foto.tamanho_kb }} KB</td></tr>
+        <tr><th>Data</th><td>{{ foto.data }}</td></tr>
+        <tr><th>Autor</th><td>{{ foto.autor_email }}</td></tr>
+      </table>
+    </div>
+
+    <div class="cartao">
+      <h3>Categorias e álbuns (FN8, FN9)</h3>
+      {% for c in foto.lista_categorias %}
+        <form method="post" class="chip-form"><input type="hidden" name="acao" value="rem_categoria"><input type="hidden" name="valor" value="{{ c }}"><span class="tag">{{ c }} <button aria-label="Remover {{ c }}">×</button></span></form>
+      {% endfor %}
+      {% for a in foto.lista_albuns %}
+        <form method="post" class="chip-form"><input type="hidden" name="acao" value="rem_album"><input type="hidden" name="valor" value="{{ a }}"><span class="tag tag-album">{{ a }} <button aria-label="Remover {{ a }}">×</button></span></form>
+      {% endfor %}
+      {% if eu.role in ['user', 'admin'] %}
+      <form method="post" class="linha">
+        <input type="hidden" name="acao" value="add_categoria">
+        <select name="valor">{% for c in categorias %}<option>{{ c.nome }}</option>{% endfor %}</select>
+        <button class="btn btn-sec">+ Categoria</button>
+      </form>
+      <form method="post" class="linha">
+        <input type="hidden" name="acao" value="add_album">
+        <select name="valor">{% for a in albuns %}<option>{{ a.nome }}</option>{% endfor %}</select>
+        <button class="btn btn-sec">+ Álbum</button>
+      </form>
+      {% endif %}
+    </div>
+
+    <div class="cartao">
+      <h3>Notas ({{ notas|length }}) (FN16)</h3>
+      {% for n in notas %}
+        <p><strong>{{ n.autor_email }}</strong> <small>{{ n.data }}</small><br>{{ n.texto }}
+        {% if n.autor_email == eu.email or eu.role == 'admin' %}
+          <form method="post" class="chip-form"><input type="hidden" name="acao" value="eliminar_nota"><input type="hidden" name="id_nota" value="{{ n.id }}"><button class="btn-link">Eliminar</button></form>
+        {% endif %}</p>
+      {% else %}
+        <p class="vazio">Ainda não há notas.</p>
+      {% endfor %}
+      {% if eu.role in ['user', 'admin'] %}
+      <form method="post" class="linha">
+        <input type="hidden" name="acao" value="nota">
+        <input type="text" name="texto" placeholder="Escreve uma nota…" required>
+        <button class="btn">Enviar</button>
+      </form>
+      {% endif %}
+    </div>
+
+    <div class="cartao">
+      <h3>Fotos relacionadas (FN17)</h3>
+      {% for r in relacionadas %}
+        <a href="{{ url_for('detalhe_foto', id_foto=r.id) }}">{{ r.nome }}</a><br>
+      {% else %}
+        <p class="vazio">Sem recomendações.</p>
+      {% endfor %}
+    </div>
+  </aside>
+</main>
+</body>
+</html>

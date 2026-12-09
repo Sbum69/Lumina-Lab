@@ -1,0 +1,3 @@
+id,nome,email,password,role,ativo
+1,Administrador,admin@lumina.pt,admin123,admin,sim
+2,Marta Silva,marta@lumina.pt,marta123,user,sim

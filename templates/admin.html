@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Administração · Lumina Lab</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="navbar">
+  <a class="logo" href="{{ url_for('galeria') }}">Lumina Lab</a>
+  <nav>
+    <a href="{{ url_for('galeria') }}">Galeria</a>
+    {% if eu.role in ['user', 'admin'] %}<a href="{{ url_for('dashboard') }}">Estatísticas</a>{% endif %}
+    {% if eu.role == 'admin' %}<a href="{{ url_for('admin') }}">Admin</a>{% endif %}
+  </nav>
+  <details class="notificacoes">
+    <summary aria-label="Notificações">Notificações <span class="badge">{{ notificacoes|length }}</span></summary>
+    <div class="dropdown">
+      {% for n in notificacoes %}
+        <p><span class="tag tag-{{ n.tipo }}">{{ 'Automática' if n.tipo == 'auto' else 'Admin' }}</span> {{ n.mensagem }} <small>{{ n.data }}</small></p>
+      {% else %}
+        <p>Sem notificações.</p>
+      {% endfor %}
+    </div>
+  </details>
+  <span class="quem">{{ eu.nome }} ({{ eu.role }})</span>
+  <a class="btn btn-sec" href="{{ url_for('logout') }}">Sair</a>
+</header>
+{% with msgs = get_flashed_messages() %}{% if msgs %}<div class="avisos">{% for m in msgs %}<p class="aviso">{{ m }}</p>{% endfor %}</div>{% endif %}{% endwith %}
+{# Ecrã 5 — Administração (FN19, FN20) #}
+<main class="conteudo duas-colunas admin">
+  <nav class="menu-lateral">
+    <a href="{{ url_for('admin', tab='utilizadores') }}" class="{{ 'ativo' if tab == 'utilizadores' }}">Utilizadores</a>
+    <a href="{{ url_for('admin', tab='categorias') }}" class="{{ 'ativo' if tab == 'categorias' }}">Categorias</a>
+    <a href="{{ url_for('admin', tab='notificacoes') }}" class="{{ 'ativo' if tab == 'notificacoes' }}">Notificações globais</a>
+    <a href="{{ url_for('dashboard') }}">Estatísticas</a>
+  </nav>
+
+  <section>
+    {% if tab == 'utilizadores' %}
+      <h1>Utilizadores</h1>
+      <table class="cartao">
+        <thead><tr><th>Nome</th><th>Email</th><th>Perfil</th><th>Estado</th><th></th></tr></thead>
+        <tbody>
+        {% for u in utilizadores %}
+          <tr><td>{{ u.nome }}</td><td>{{ u.email }}</td><td>{{ u.role }}</td>
+            <td><span class="tag {{ 'tag-ok' if u.ativo == 'sim' else 'tag-erro' }}">{{ 'Ativo' if u.ativo == 'sim' else 'Bloqueado' }}</span></td>
+            <td>{% if u.email != eu.email %}
+              <form method="post" action="{{ url_for('admin', tab='utilizadores') }}"><input type="hidden" name="acao" value="bloquear"><input type="hidden" name="id" value="{{ u.id }}">
+              <button class="btn btn-sec">{{ 'Bloquear' if u.ativo == 'sim' else 'Desbloquear' }}</button></form>{% endif %}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+
+    {% elif tab == 'categorias' %}
+      <h1>Categorias</h1>
+      <form method="post" action="{{ url_for('admin', tab='categorias') }}" class="cartao linha">
+        <input type="hidden" name="acao" value="criar_categoria">
+        <input type="text" name="nome" placeholder="Nome" required>
+        <input type="text" name="descricao" placeholder="Descrição">
+        <button class="btn">Criar categoria</button>
+      </form>
+      {% for c in categorias %}
+        <div class="cartao linha"><strong>{{ c.nome }}</strong><span>{{ c.descricao }}</span>
+          <form method="post" action="{{ url_for('admin', tab='categorias') }}" onsubmit="return confirm('Eliminar a categoria?')"><input type="hidden" name="acao" value="eliminar_categoria"><input type="hidden" name="id" value="{{ c.id }}"><button class="btn btn-perigo">Eliminar</button></form>
+        </div>
+      {% endfor %}
+
+    {% else %}
+      <h1>Notificações globais</h1>
+      <form method="post" action="{{ url_for('admin', tab='notificacoes') }}" class="cartao">
+        <input type="hidden" name="acao" value="notificar">
+        <label>Mensagem <textarea name="mensagem" rows="3" maxlength="280" required></textarea></label>
+        <button class="btn">Publicar aviso</button>
+      </form>
+      <h2>Histórico</h2>
+      {% for n in historico %}
+        <p class="cartao"><span class="tag tag-{{ n.tipo }}">{{ n.tipo }}</span> {{ n.mensagem }} <small>{{ n.data }}</small></p>
+      {% endfor %}
+    {% endif %}
+  </section>
+</main>
+</body>
+</html>
