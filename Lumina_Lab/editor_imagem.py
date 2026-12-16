@@ -139,3 +139,107 @@ def recortar(nome_ficheiro, esq, topo, dir, baixo):
     # .crop() recebe um tuplo com as 4 coordenadas: (esquerda, topo, direita, baixo)
     recortada = imagem.crop((esq, topo, dir, baixo))
     return guardar(recortada, nome_ficheiro, "recorte")
+
+
+
+# aqui começa a parte de colagem e sobreposição de imagens
+def colagem(lista_ficheiros, colunas=2, lado=300):
+    """FN12 — Junta 2 ou mais imagens numa grelha e guarda como nova foto."""
+    if len(lista_ficheiros) < 2 or colunas < 1:
+        return None
+
+    imagens = []
+    for nome in lista_ficheiros:
+        img = abrir(nome)
+        if img is not None:
+            imagens.append(img.convert("RGB").resize((lado, lado)))
+
+    if len(imagens) < 2:
+        return None
+
+    linhas = (len(imagens) + colunas - 1) // colunas
+    tela = Image.new("RGB", (colunas * lado, linhas * lado), (255, 255, 255))
+
+    for i, img in enumerate(imagens):
+        x = (i % colunas) * lado
+        y = (i // colunas) * lado
+        tela.paste(img, (x, y))
+
+    return guardar(tela, "colagem.jpg", "grelha")
+
+
+def sobreposicao(nome_base, nome_topo, transparencia=0.4):
+    """FN12 — Mistura duas imagens usando Image.blend."""
+    base = abrir(nome_base)
+    topo = abrir(nome_topo)
+    if base is None or topo is None:
+        return None
+
+    base_rgb = base.convert("RGB")
+    topo_rgb = topo.convert("RGB").resize(base_rgb.size)
+    mistura = Image.blend(base_rgb, topo_rgb, transparencia)
+    return guardar(mistura, nome_base, "sobreposicao")
+
+
+def sugerir_colagens(fotos_utilizador):
+    """FN17 — Sugere pares de fotos da mesma categoria para colagem automática."""
+    por_categoria = {}
+    for foto in fotos_utilizador:
+        cats = foto.get("categorias", "").split(";")
+        for c in cats:
+            c = c.strip()
+            if c:
+                por_categoria.setdefault(c, []).append(foto)
+
+    sugestoes = []
+    for cat, lista in por_categoria.items():
+        if len(lista) >= 2:
+            sugestoes.append({
+                "categoria": cat,
+                "fotos": [lista[0]["ficheiro"], lista[1]["ficheiro"]],
+                "nomes": f"{lista[0]['nome']} + {lista[1]['nome']}"
+            })
+    return sugestoes
+
+
+def aplicar_operacao(operacao, nome_ficheiro, formulario):
+    """Encaminha o pedido do formulário HTML para a função Pillow correspondente."""
+    match operacao:
+        case "pb":
+            return filtro_pb(nome_ficheiro)
+        case "sepia":
+            return filtro_sepia(nome_ficheiro)
+        case "negativo":
+            return filtro_negativo(nome_ficheiro)
+        case "rodar":
+            graus = int(formulario.get("graus", 90))
+            return rodar(nome_ficheiro, graus)
+        case "redimensionar":
+            largura = int(formulario.get("largura", 0))
+            altura = int(formulario.get("altura", 0))
+            return redimensionar(nome_ficheiro, largura, altura)
+        case "recortar":
+            esq = int(formulario.get("esq", 0))
+            topo = int(formulario.get("topo", 0))
+            dir = int(formulario.get("dir", 0))
+            baixo = int(formulario.get("baixo", 0))
+            return recortar(nome_ficheiro, esq, topo, dir, baixo)
+        case "sobreposicao":
+            topo = formulario.get("ficheiro_topo", "")
+            alpha = float(formulario.get("transparencia", 0.4))
+            return sobreposicao(nome_ficheiro, topo, alpha)
+        case _:
+            return None
+
+
+# para fazer preview do resultado da edição sem alterar a foto original, podemos guardar a imagem editada com um nome temporário e depois, se o utilizador confirmar, podemos substituir a foto original pelo preview.
+def guardar_definitivo(nome_preview, nome_original, sufixo):
+    """Converte o ficheiro temporário de pré-visualização num ficheiro final."""
+    img = abrir(nome_preview)
+    if img is None:
+        return None
+    novo_nome = guardar(img, nome_original, sufixo)
+    caminho_prev = os.path.join(PASTA_UPLOADS, nome_preview)
+    if os.path.exists(caminho_prev):
+        os.remove(caminho_prev)
+    return novo_nome

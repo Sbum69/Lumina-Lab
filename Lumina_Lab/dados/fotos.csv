@@ -1,1 +1,4 @@
 id,ficheiro,nome,formato,largura,altura,tamanho_kb,categorias,albuns,autor_email,data
+1,teste.jpg,Foto Azul Teste,JPEG,400,300,2.5,Natureza,,marta@lumina.pt,2026-12-16 17:50
+2,Main.png,Main.png,PNG,1080,1350,521.8,,,marta@lumina.pt,2026-12-16 18:43
+3,Main_rodar_184404.png,Main.png (rodar),PNG,1350,1080,554.5,,,marta@lumina.pt,2026-12-16 18:44

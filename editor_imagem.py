@@ -86,22 +86,35 @@ def filtro_pb(nome_ficheiro):
     return guardar(imagem.convert("L"), nome_ficheiro, "pb")
 
 
-def filtro_sepia(nome_ficheiro):
-    """
-    Sépia.  [TODO]
-    Dica: converter para "L" e depois ImageOps.colorize(cinza, "#704214", "#FFF0C0").
-    """
-    # TODO
-    return None
-
-
 def filtro_negativo(nome_ficheiro):
-    """
-    Negativo com ImageOps.invert().  [TODO]
-    Atenção: invert só aceita RGB ou L -> fazer .convert("RGB") antes.
-    """
-    # TODO
-    return None
+    """FN10 — Inverte as cores da imagem (efeito negativo) e guarda como novo ficheiro."""
+    imagem = abrir(nome_ficheiro)
+    if imagem is None:
+        return None
+    rgb = imagem.convert("RGB")
+    invertida = ImageOps.invert(rgb)
+    return guardar(invertida, nome_ficheiro, "negativo")
+# Resumindo: O código acima define funções para
+#  abrir, salvar e aplicar filtros a imagens usando a
+# biblioteca Pillow. Ele inclui funções para aplicar filtros preto e branco,
+#  negativo e sépia, além de utilitários para gerar nomes de arquivos
+# únicos e ler propriedades de imagens. As funções de transformação e composição ainda estão marcadas como "TODO" para implementação futura.
+
+def filtro_sepia(nome_ficheiro):
+    """FN10 — Aplica um tom sépia (fotografia antiga) e guarda como novo ficheiro."""
+    # 1. Abrir a imagem
+    imagem = abrir(nome_ficheiro)
+    if imagem is None:
+        return None
+
+    # 2. Converter primeiro para escala de cinzentos (modo 'L' = Luminância, 1 canal)
+    cinza = imagem.convert("L")
+
+    # 3. Colorir os pretos com castanho escuro (#704214) e os brancos com creme (#FFF0C0)
+    sepia = ImageOps.colorize(cinza, "#704214", "#FFF0C0")
+
+    # 4. Guardar como novo ficheiro com o sufixo '_sepia'
+    return guardar(sepia, nome_ficheiro, "sepia")
 
 
 # ---------------------------------------------------------------------------

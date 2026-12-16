@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Estatísticas · Lumina Lab</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="navbar">
+  <a class="logo" href="{{ url_for('galeria') }}">Lumina Lab</a>
+  <nav>
+    <a href="{{ url_for('galeria') }}">Galeria</a>
+    {% if eu.role in ['user', 'admin'] %}<a href="{{ url_for('dashboard') }}">Estatísticas</a>{% endif %}
+    {% if eu.role == 'admin' %}<a href="{{ url_for('admin') }}">Admin</a>{% endif %}
+  </nav>
+  <details class="notificacoes">
+    <summary aria-label="Notificações">Notificações <span class="badge">{{ notificacoes|length }}</span></summary>
+    <div class="dropdown">
+      {% for n in notificacoes %}
+        <p><span class="tag tag-{{ n.tipo }}">{{ 'Automática' if n.tipo == 'auto' else 'Admin' }}</span> {{ n.mensagem }} <small>{{ n.data }}</small></p>
+      {% else %}
+        <p>Sem notificações.</p>
+      {% endfor %}
+    </div>
+  </details>
+  <span class="quem">{{ eu.nome }} ({{ eu.role }})</span>
+  <a class="btn btn-sec" href="{{ url_for('logout') }}">Sair</a>
+</header>
+{% with msgs = get_flashed_messages() %}{% if msgs %}<div class="avisos">{% for m in msgs %}<p class="aviso">{{ m }}</p>{% endfor %}</div>{% endif %}{% endwith %}
+{# Ecrã 4 — Estatísticas (FN14, FN15) #}
+<main class="conteudo">
+  <h1>Estatísticas</h1>
+  <div class="grelha kpis">
+    <div class="cartao"><small>Total de fotos</small><strong>{{ fotos|length }}</strong></div>
+    <div class="cartao"><small>Espaço utilizado</small><strong>{{ total_kb }} KB</strong></div>
+  </div>
+
+  <div class="grelha">
+    <div class="cartao">
+      <h2>Fotos por categoria</h2>
+      {% if grafico_cat %}<img src="{{ url_for('static', filename='charts/' ~ grafico_cat) }}" alt="Gráfico de barras: fotos por categoria">
+      {% else %}<p class="vazio">Sem dados.</p>{% endif %}
+    </div>
+    <div class="cartao">
+      <h2>Distribuição por formato</h2>
+      {% if grafico_fmt %}<img src="{{ url_for('static', filename='charts/' ~ grafico_fmt) }}" alt="Gráfico circular: fotos por formato">
+      {% else %}<p class="vazio">grafico_formatos() ainda por implementar.</p>{% endif %}
+    </div>
+  </div>
+
+  <div class="cartao tabela-scroll">
+    <h2>Todas as imagens</h2>
+    <table>
+      <thead><tr><th>Nome</th><th>Formato</th><th>Dimensões</th><th>KB</th><th>Categorias</th><th>Autor</th><th>Data</th></tr></thead>
+      <tbody>
+        {% for f in fotos %}
+        <tr><td><a href="{{ url_for('detalhe_foto', id_foto=f.id) }}">{{ f.nome }}</a></td><td>{{ f.formato }}</td><td>{{ f.largura }}×{{ f.altura }}</td><td>{{ f.tamanho_kb }}</td><td>{{ f.lista_categorias|join(', ') }}</td><td>{{ f.autor_email }}</td><td>{{ f.data }}</td></tr>
+        {% else %}
+        <tr><td colspan="7" class="vazio">Sem fotos.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</main>
+</body>
+</html>

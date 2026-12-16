@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar · Lumina Lab</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{# Ecrã 1 — Login / Registo / Visitante (FN1, FN2) #}
+<main class="split">
+  <section class="split-foto">
+    <h1>Lumina Lab</h1>
+    <p class="citacao">“A fotografia é a arte de reparar no que os outros deixam passar.”</p>
+  </section>
+  <section class="split-form">
+    {% with msgs = get_flashed_messages() %}{% for m in msgs %}<p class="aviso">{{ m }}</p>{% endfor %}{% endwith %}
+
+    <h2>Entrar</h2>
+    <form method="post" class="cartao">
+      <input type="hidden" name="acao" value="login">
+      <label>Email <input type="email" name="email" required></label>
+      <label>Palavra-passe <input type="password" name="password" required></label>
+      <button class="btn">Entrar</button>
+    </form>
+
+    <h2>Criar conta</h2>
+    <form method="post" class="cartao">
+      <input type="hidden" name="acao" value="registar">
+      <label>Nome <input type="text" name="nome" required></label>
+      <label>Email <input type="email" name="email" required></label>
+      <label>Palavra-passe <input type="password" name="password" required></label>
+      <button class="btn">Registar</button>
+    </form>
+
+    <form method="post">
+      <input type="hidden" name="acao" value="visitante">
+      <button class="btn btn-sec">Entrar como visitante (só leitura)</button>
+    </form>
+  </section>
+</main>
+</body>
+</html>
