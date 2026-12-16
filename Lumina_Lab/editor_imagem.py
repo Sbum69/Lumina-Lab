@@ -44,7 +44,6 @@ def abrir(nome_ficheiro):
 
 
 def guardar(imagem, nome_original, sufixo):
-    """FN13 — Guarda a imagem editada como NOVO ficheiro sem apagar o original."""
     # Separar o nome da extensão (ex: 'praia.jpg' -> base='praia', ext='.jpg')
     base, ext = os.path.splitext(nome_original)
     if ext.lower() not in (".jpg", ".jpeg", ".png", ".webp", ".bmp"):
@@ -77,7 +76,6 @@ def filtro_pb(nome_ficheiro):
 
  # filtro de coisas acima 
 def filtro_negativo(nome_ficheiro):
-    """FN10 — Inverte as cores da imagem (efeito negativo) e guarda como novo ficheiro."""
     # 1. Abrir a imagem da pasta static/uploads/
     imagem = abrir(nome_ficheiro)
     if imagem is None:
@@ -92,8 +90,6 @@ def filtro_negativo(nome_ficheiro):
 
 
 def filtro_sepia(nome_ficheiro):
-    """FN10 — Aplica um tom sépia (fotografia antiga) e guarda como novo ficheiro."""
-    # 1. Abrir a imagem
     imagem = abrir(nome_ficheiro)
     if imagem is None:
         return None
@@ -115,7 +111,6 @@ def rodar(nome_ficheiro, graus):
 
 
 def redimensionar(nome_ficheiro, largura, altura):
-    """FN11 — Altera a resolução da imagem para (largura, altura) em píxeis."""
     # Validar se os valores são positivos antes de abrir a imagem
     if largura <= 0 or altura <= 0:
         return None
